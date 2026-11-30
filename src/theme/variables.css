@@ -170,9 +170,16 @@ ion-list.crew-list {
   padding: 16px;
 }
 
+/* Add/edit form cards: same 80% background as the list cards. The fields inside are made
+   transparent, otherwise their own solid background would cover the card's. */
 .camp-card.user-form-card {
   padding: 0;
   overflow: hidden;
+  background: rgba(255, 253, 248, 0.8);
+}
+
+.camp-card.user-form-card ion-item {
+  --background: transparent;
 }
 
 ion-menu.pp-side-menu {
@@ -377,7 +384,9 @@ ion-item.side-menu-item-active {
 }
 
 ion-item.crew-card {
-  --background: #fffdf8;
+  /* #fffdf8 at 80%, so the page background shows through slightly. Only the background
+     is see-through; text, logos and photos stay fully solid. */
+  --background: rgba(255, 253, 248, 0.8);
   --padding-start: 16px;
   --inner-padding-end: 16px;
   --padding-top: 14px;
