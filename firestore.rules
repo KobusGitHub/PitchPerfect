@@ -14,21 +14,42 @@ service cloud.firestore {
         return request.auth != null && resource.data.ownerUid == request.auth.uid;
       }
       function isValidSite() {
-        return request.resource.data.keys().hasOnly(['name', 'province', 'phone', 'email', 'address', 'latitude', 'longitude', 'logo', 'ownerUid'])
+        return request.resource.data.keys().hasOnly(['name', 'province', 'phone', 'email', 'website', 'address', 'latitude', 'longitude', 'logo', 'hasLayout', 'ownerUid'])
           && request.resource.data.ownerUid == request.auth.uid
           && request.resource.data.name is string && request.resource.data.name.size() > 0
           && request.resource.data.province is string && request.resource.data.province.size() > 0
           && request.resource.data.phone is string
           && request.resource.data.email is string
+          && (!('website' in request.resource.data) || (request.resource.data.website is string && request.resource.data.website.size() <= 300))
           && (!('address' in request.resource.data) || (request.resource.data.address is string && request.resource.data.address.size() <= 300))
           && (!('latitude' in request.resource.data) || (request.resource.data.latitude is number && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90))
           && (!('longitude' in request.resource.data) || (request.resource.data.longitude is number && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180))
+          && (!('hasLayout' in request.resource.data) || request.resource.data.hasLayout is bool)
           && (!('logo' in request.resource.data)
             || (request.resource.data.logo is string && request.resource.data.logo.size() < 700000));
       }
       allow read, delete: if isOwner();
       allow create: if request.auth != null && isValidSite();
       allow update: if isOwner() && isValidSite();
+
+      // The camp layout image, kept apart from the camp site so the list doesn't download it.
+      // Only one document, named "image", is allowed.
+      match /layout/{docId} {
+        function ownerBefore() {
+          return get(/databases/$(database)/documents/campSites/$(siteId)).data.ownerUid;
+        }
+        // getAfter: the camp site may be created in the same batch as its layout.
+        function ownerAfter() {
+          return getAfter(/databases/$(database)/documents/campSites/$(siteId)).data.ownerUid;
+        }
+        allow read, delete: if request.auth != null && ownerBefore() == request.auth.uid;
+        allow create, update: if request.auth != null
+          && ownerAfter() == request.auth.uid
+          && docId == 'image'
+          && request.resource.data.keys().hasOnly(['image'])
+          && request.resource.data.image is string
+          && request.resource.data.image.size() < 700000;
+      }
 
       // Stands belong to a camp site. Only that camp site's owner can read or change them.
       match /stands/{standId} {

@@ -19,6 +19,8 @@ import { useState } from 'react';
 import { type AppUser, type UserInput } from '../users/userService';
 import { canSaveUser, MIN_PASSWORD_LENGTH } from '../users/validation';
 
+import SaveButton from './SaveButton';
+
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 
@@ -130,9 +132,7 @@ const UserForm: React.FC<UserFormProps> = ({ user, onSave, onCancel }) => {
       </IonContent>
       <IonFooter className="user-form-footer">
         <IonToolbar className="user-form-footer">
-          <IonButton expand="block" className="camp-primary" disabled={!valid || saving} onClick={() => void submit()}>
-            Save
-          </IonButton>
+          <SaveButton saving={saving} disabled={!valid} onClick={() => void submit()} />
         </IonToolbar>
       </IonFooter>
     </>

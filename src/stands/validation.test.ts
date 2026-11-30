@@ -4,7 +4,7 @@ import { canSaveStand, parseOptionalNumber, type StandValues } from './validatio
 
 const valid: StandValues = {
   standNumber: 'A12',
-  rating: '8',
+  rating: 4,
   shadePercent: '',
   costPerNight: '',
   width: '',
@@ -16,16 +16,16 @@ describe('canSaveStand', () => {
     expect(canSaveStand(valid)).toBe(true);
   });
 
-  it('requires a stand number and a rating', () => {
+  it('requires a stand number', () => {
     expect(canSaveStand({ ...valid, standNumber: '  ' })).toBe(false);
-    expect(canSaveStand({ ...valid, rating: '' })).toBe(false);
   });
 
-  it('keeps the rating between 0 and 10', () => {
-    expect(canSaveStand({ ...valid, rating: '0' })).toBe(true);
-    expect(canSaveStand({ ...valid, rating: '10' })).toBe(true);
-    expect(canSaveStand({ ...valid, rating: '10.1' })).toBe(false);
-    expect(canSaveStand({ ...valid, rating: '-1' })).toBe(false);
+  it('allows 0 to 5 whole stars', () => {
+    expect(canSaveStand({ ...valid, rating: 0 })).toBe(true);
+    expect(canSaveStand({ ...valid, rating: 5 })).toBe(true);
+    expect(canSaveStand({ ...valid, rating: 6 })).toBe(false);
+    expect(canSaveStand({ ...valid, rating: -1 })).toBe(false);
+    expect(canSaveStand({ ...valid, rating: 3.5 })).toBe(false);
   });
 
   it('keeps shade between 0 and 100 when given', () => {

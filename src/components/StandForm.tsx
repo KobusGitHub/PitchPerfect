@@ -20,6 +20,9 @@ import { pickImage } from '../campsites/logo';
 import { MAX_STAND_IMAGES, type Stand, type StandInput } from '../stands/standService';
 import { canSaveStand, parseOptionalNumber } from '../stands/validation';
 
+import SaveButton from './SaveButton';
+import StarRating from './StarRating';
+
 const STAND_PHOTO_MAX_PX = 800;
 const STAND_PHOTO_QUALITY = 0.7;
 
@@ -37,7 +40,7 @@ interface StandFormProps {
 const StandForm: React.FC<StandFormProps> = ({ stand, onSave, onCancel }) => {
   const isEdit = Boolean(stand);
   const [standNumber, setStandNumber] = useState(stand?.standNumber ?? '');
-  const [rating, setRating] = useState(numberText(stand?.rating));
+  const [rating, setRating] = useState(stand?.rating ?? 0);
   const [shadePercent, setShadePercent] = useState(numberText(stand?.shadePercent));
   const [costPerNight, setCostPerNight] = useState(numberText(stand?.costPerNight));
   const [width, setWidth] = useState(numberText(stand?.width));
@@ -66,7 +69,7 @@ const StandForm: React.FC<StandFormProps> = ({ stand, onSave, onCancel }) => {
     try {
       await onSave({
         standNumber: standNumber.trim(),
-        rating: Number(rating),
+        rating,
         shadePercent: parseOptionalNumber(shadePercent),
         costPerNight: parseOptionalNumber(costPerNight),
         width: parseOptionalNumber(width),
@@ -105,13 +108,10 @@ const StandForm: React.FC<StandFormProps> = ({ stand, onSave, onCancel }) => {
               />
             </IonItem>
             <IonItem>
-              <IonInput
-                label="My rating out of 10 *"
-                labelPlacement="stacked"
-                type="number"
-                value={rating}
-                onIonInput={(e) => setRating(e.detail.value ?? '')}
-              />
+              <div className="star-rating-field">
+                <div className="star-rating-label">My rating</div>
+                <StarRating value={rating} onChange={setRating} />
+              </div>
             </IonItem>
             <IonItem>
               <IonInput
@@ -195,9 +195,7 @@ const StandForm: React.FC<StandFormProps> = ({ stand, onSave, onCancel }) => {
       </IonContent>
       <IonFooter className="user-form-footer">
         <IonToolbar className="user-form-footer">
-          <IonButton expand="block" className="camp-primary" disabled={!valid || saving} onClick={() => void submit()}>
-            Save
-          </IonButton>
+          <SaveButton saving={saving} disabled={!valid} onClick={() => void submit()} />
         </IonToolbar>
       </IonFooter>
     </>

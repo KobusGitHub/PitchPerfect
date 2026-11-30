@@ -4,7 +4,17 @@ import type { CampSite } from './campSiteService';
 import { filterCampSites } from './search';
 
 const site = (id: string, name: string, province: string): CampSite =>
-  ({ id, name, province, phone: '', email: '', address: '', ownerUid: 'u1' }) as CampSite;
+  ({
+    id,
+    name,
+    province,
+    phone: '',
+    email: '',
+    website: '',
+    address: '',
+    hasLayout: false,
+    ownerUid: 'u1',
+  }) as CampSite;
 
 const sites = [
   site('1', 'Blue Lagoon', 'Western Cape'),

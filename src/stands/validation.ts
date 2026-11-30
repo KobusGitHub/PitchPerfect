@@ -1,6 +1,6 @@
 export interface StandValues {
   standNumber: string;
-  rating: string;
+  rating: number;
   shadePercent: string;
   costPerNight: string;
   width: string;
@@ -20,7 +20,9 @@ export const parseOptionalNumber = (value: string): number | undefined =>
 
 export const canSaveStand = (values: StandValues): boolean =>
   values.standNumber.trim() !== '' &&
-  isInRange(values.rating, 0, 10) &&
+  Number.isInteger(values.rating) &&
+  values.rating >= 0 &&
+  values.rating <= 5 &&
   isBlankOrInRange(values.shadePercent, 0, 100) &&
   isBlankOrInRange(values.costPerNight, 0, Number.POSITIVE_INFINITY) &&
   isBlankOrInRange(values.width, 0, Number.POSITIVE_INFINITY) &&

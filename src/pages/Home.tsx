@@ -20,7 +20,17 @@ import {
   IonToolbar,
   useIonRouter,
 } from '@ionic/react';
-import { add, checkmarkCircle, closeCircle } from 'ionicons/icons';
+import {
+  add,
+  callOutline,
+  checkmarkCircle,
+  closeCircle,
+  globeOutline,
+  locationOutline,
+  mailOutline,
+  mapOutline,
+  navigateOutline,
+} from 'ionicons/icons';
 import { useState } from 'react';
 
 import { useAuth } from '../auth/useAuth';
@@ -29,18 +39,59 @@ import {
   type CampSite,
   type CampSiteInput,
   deleteCampSite,
+  getCampSiteLayout,
   updateCampSite,
 } from '../campsites/campSiteService';
-import { coordinatesQuery, mailHref, mapsHref, telHref } from '../campsites/links';
+import { coordinatesQuery, mailHref, mapsHref, telHref, websiteHref } from '../campsites/links';
 import { filterCampSites } from '../campsites/search';
 import { useCampSites } from '../campsites/useCampSites';
 import CampSiteForm from '../components/CampSiteForm';
+import ImageViewer from '../components/ImageViewer';
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 
 // Links inside a row must not also open the Edit/Delete action sheet.
 const stopRowClick = (event: React.MouseEvent) => event.stopPropagation();
+
+type SiteLinkProps = { icon: string; text: string } & (
+  { href: string; external?: boolean; onOpen?: never } | { onOpen: () => void; href?: never; external?: never }
+);
+
+/** A link in a camp site card: either a real URL, or an action that opens something in the app. */
+const SiteLink: React.FC<SiteLinkProps> = ({ icon, text, href, external, onOpen }) => {
+  const content = (
+    <>
+      <IonIcon icon={icon} aria-hidden="true" className="site-link-icon" />
+      <span>{text}</span>
+    </>
+  );
+  return (
+    <p>
+      {onOpen ? (
+        <button
+          type="button"
+          className="site-link"
+          onClick={(event) => {
+            stopRowClick(event);
+            onOpen();
+          }}
+        >
+          {content}
+        </button>
+      ) : (
+        <a
+          className="site-link"
+          href={href}
+          onClick={stopRowClick}
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {content}
+        </a>
+      )}
+    </p>
+  );
+};
 
 const Home: React.FC = () => {
   const { user } = useAuth();
@@ -55,6 +106,8 @@ const Home: React.FC = () => {
   const [formSite, setFormSite] = useState<CampSite | undefined>(undefined);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // image is null while the layout is still downloading.
+  const [layoutView, setLayoutView] = useState<{ siteName: string; image: string | null } | null>(null);
 
   const openAdd = () => {
     setFormSite(undefined);
@@ -71,6 +124,19 @@ const Home: React.FC = () => {
       setToast('Camp site added.');
     }
     setFormOpen(false);
+  };
+
+  // The layout is only downloaded when someone asks to see it.
+  const openLayout = async (site: CampSite) => {
+    setLayoutView({ siteName: site.name, image: null });
+    try {
+      const image = await getCampSiteLayout(site.id);
+      if (!image) throw new Error('This camp layout could not be found.');
+      setLayoutView((current) => (current ? { ...current, image } : current));
+    } catch (err) {
+      setLayoutView(null);
+      setToast(messageOf(err));
+    }
   };
 
   const remove = async () => {
@@ -133,75 +199,44 @@ const Home: React.FC = () => {
         )}
         <IonList className="crew-list" lines="none">
           {visibleSites.map((site) => (
-            <IonItem key={site.id} className="crew-card" detail={false}>
+            <IonItem
+              key={site.id}
+              className="crew-card"
+              detail={false}
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setSelected(site);
+                setActionOpen(true);
+              }}
+            >
               <IonLabel>
-                <div
-                  className="site-summary"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    setSelected(site);
-                    setActionOpen(true);
-                  }}
-                >
-                  {site.logo && (
-                    <img
-                      src={site.logo}
-                      alt=""
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        height: 'auto',
-                        maxHeight: 150,
-                        objectFit: 'contain',
-                        borderRadius: 12,
-                        marginBottom: 8,
-                      }}
-                    />
-                  )}
-                  <h2>{site.name}</h2>
-                  <p>{site.province}</p>
+                <div className="site-summary">
+                  <div className="card-header">
+                    <h2>{site.name}</h2>
+                    {site.province && <p>{site.province}</p>}
+                  </div>
+                  {site.logo && <img className="card-image" src={site.logo} alt="" />}
                 </div>
                 <div className="site-links">
-                  {site.phone && (
-                    <p>
-                      <a className="site-link" href={telHref(site.phone)} onClick={stopRowClick}>
-                        {site.phone}
-                      </a>
-                    </p>
-                  )}
-                  {site.email && (
-                    <p>
-                      <a className="site-link" href={mailHref(site.email)} onClick={stopRowClick}>
-                        {site.email}
-                      </a>
-                    </p>
+                  {site.phone && <SiteLink icon={callOutline} href={telHref(site.phone)} text={site.phone} />}
+                  {site.email && <SiteLink icon={mailOutline} href={mailHref(site.email)} text={site.email} />}
+                  {site.website && (
+                    <SiteLink icon={globeOutline} href={websiteHref(site.website)} text={site.website} external />
                   )}
                   {site.address && (
-                    <p>
-                      <a
-                        className="site-link"
-                        href={mapsHref(site.address)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={stopRowClick}
-                      >
-                        {site.address}
-                      </a>
-                    </p>
+                    <SiteLink icon={locationOutline} href={mapsHref(site.address)} text={site.address} external />
                   )}
                   {site.latitude !== undefined && site.longitude !== undefined && (
-                    <p>
-                      <a
-                        className="site-link"
-                        href={mapsHref(coordinatesQuery(site.latitude, site.longitude))}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={stopRowClick}
-                      >
-                        {site.latitude}, {site.longitude}
-                      </a>
-                    </p>
+                    <SiteLink
+                      icon={navigateOutline}
+                      href={mapsHref(coordinatesQuery(site.latitude, site.longitude))}
+                      text={`${site.latitude}, ${site.longitude}`}
+                      external
+                    />
+                  )}
+                  {site.hasLayout && (
+                    <SiteLink icon={mapOutline} text="Camp layout" onOpen={() => void openLayout(site)} />
                   )}
                 </div>
               </IonLabel>
@@ -250,6 +285,21 @@ const Home: React.FC = () => {
 
         <IonModal isOpen={formOpen} onDidDismiss={() => setFormOpen(false)}>
           <CampSiteForm key={formSite?.id ?? 'new'} site={formSite} onSave={save} onCancel={() => setFormOpen(false)} />
+        </IonModal>
+
+        <IonModal className="image-viewer-modal" isOpen={layoutView !== null} onDidDismiss={() => setLayoutView(null)}>
+          {layoutView?.image ? (
+            <ImageViewer
+              images={[layoutView.image]}
+              startIndex={0}
+              describe={() => `${layoutView.siteName} camp layout`}
+              onClose={() => setLayoutView(null)}
+            />
+          ) : (
+            <div className="image-viewer image-viewer-loading">
+              <IonSpinner name="crescent" aria-label="Loading camp layout" />
+            </div>
+          )}
         </IonModal>
 
         <IonToast isOpen={toast !== null} message={toast ?? ''} duration={3000} onDidDismiss={() => setToast(null)} />

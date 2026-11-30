@@ -11,16 +11,19 @@ import {
   IonNote,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { arrowBack, camera, locate, trashOutline } from 'ionicons/icons';
-import { useState } from 'react';
+import { arrowBack, camera, locate, mapOutline, trashOutline } from 'ionicons/icons';
+import { useEffect, useState } from 'react';
 
-import { type CampSite, type CampSiteInput } from '../campsites/campSiteService';
+import { type CampSite, type CampSiteInput, getCampSiteLayout } from '../campsites/campSiteService';
 import { getCurrentCoordinates } from '../campsites/location';
-import { pickCampSiteLogo } from '../campsites/logo';
+import { pickCampSiteLayout, pickCampSiteLogo } from '../campsites/logo';
 import { canSaveCampSite, SOUTH_AFRICAN_PROVINCES } from '../campsites/validation';
+
+import SaveButton from './SaveButton';
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';
@@ -42,15 +45,40 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
   const [province, setProvince] = useState(site?.province ?? '');
   const [phone, setPhone] = useState(site?.phone ?? '');
   const [email, setEmail] = useState(site?.email ?? '');
+  const [website, setWebsite] = useState(site?.website ?? '');
   const [address, setAddress] = useState(site?.address ?? '');
   const [latitude, setLatitude] = useState(site?.latitude === undefined ? '' : String(site.latitude));
   const [longitude, setLongitude] = useState(site?.longitude === undefined ? '' : String(site.longitude));
   const [logo, setLogo] = useState<string | undefined>(site?.logo);
+  const [layout, setLayout] = useState<string | null>(null);
+  const [layoutChanged, setLayoutChanged] = useState(false);
+  const [layoutLoading, setLayoutLoading] = useState(Boolean(site?.hasLayout));
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const values = { name, province, phone, email, latitude, longitude };
+  // The layout isn't part of the camp site record, so fetch it to show a preview when editing.
+  const siteId = site?.id;
+  const hasLayout = site?.hasLayout;
+  useEffect(() => {
+    if (!siteId || !hasLayout) return undefined;
+    let active = true;
+    getCampSiteLayout(siteId)
+      .then((image) => {
+        if (active) setLayout(image);
+      })
+      .catch((err: unknown) => {
+        if (active) setError(messageOf(err));
+      })
+      .finally(() => {
+        if (active) setLayoutLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [siteId, hasLayout]);
+
+  const values = { name, province, phone, email, website, latitude, longitude };
   const valid = canSaveCampSite(values);
 
   const chooseLogo = async () => {
@@ -58,6 +86,21 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
     try {
       const picked = await pickCampSiteLogo();
       if (picked) setLogo(picked);
+    } catch (err) {
+      setError(messageOf(err));
+    }
+  };
+
+  const changeLayout = (next: string | null) => {
+    setLayout(next);
+    setLayoutChanged(true);
+  };
+
+  const chooseLayout = async () => {
+    setError(null);
+    try {
+      const picked = await pickCampSiteLayout();
+      if (picked) changeLayout(picked);
     } catch (err) {
       setError(messageOf(err));
     }
@@ -86,10 +129,13 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
         province,
         phone: phone.trim(),
         email: email.trim(),
+        website: website.trim(),
         address: address.trim(),
         latitude: optionalNumber(latitude),
         longitude: optionalNumber(longitude),
         ...(logo ? { logo } : {}),
+        // Only send the layout when it changed, so saving other edits doesn't re-upload it.
+        ...(layoutChanged ? { layout } : {}),
       });
     } catch (err) {
       setError(messageOf(err));
@@ -178,6 +224,17 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
             </IonItem>
             <IonItem>
               <IonInput
+                label="Website"
+                labelPlacement="stacked"
+                type="url"
+                inputmode="url"
+                placeholder="www.example.co.za"
+                value={website}
+                onIonInput={(e) => setWebsite(e.detail.value ?? '')}
+              />
+            </IonItem>
+            <IonItem>
+              <IonInput
                 label="Address"
                 labelPlacement="stacked"
                 value={address}
@@ -210,6 +267,32 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
                 {locating ? 'Getting location...' : 'Use current location'}
               </IonButton>
             </div>
+            <div className="ion-padding layout-field">
+              <div className="star-rating-label">Camp layout</div>
+              {layoutLoading ? (
+                <IonSpinner name="crescent" aria-label="Loading camp layout" />
+              ) : (
+                <>
+                  {layout && <img className="layout-preview" src={layout} alt="Camp layout" />}
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <IonButton fill="outline" onClick={() => void chooseLayout()}>
+                      <IonIcon slot="start" icon={mapOutline} />
+                      {layout ? 'Change layout' : 'Add camp layout'}
+                    </IonButton>
+                    {layout && (
+                      <IonButton
+                        fill="clear"
+                        color="danger"
+                        aria-label="Remove camp layout"
+                        onClick={() => changeLayout(null)}
+                      >
+                        <IonIcon slot="icon-only" icon={trashOutline} />
+                      </IonButton>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
             {error && (
               <div className="ion-padding">
                 <IonNote color="danger">{error}</IonNote>
@@ -220,9 +303,7 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
       </IonContent>
       <IonFooter className="user-form-footer">
         <IonToolbar className="user-form-footer">
-          <IonButton expand="block" className="camp-primary" disabled={!valid || saving} onClick={() => void submit()}>
-            Save
-          </IonButton>
+          <SaveButton saving={saving} disabled={!valid} onClick={() => void submit()} />
         </IonToolbar>
       </IonFooter>
     </>

@@ -195,8 +195,40 @@ ion-header.side-menu-header {
 
 .site-link {
   color: var(--ion-color-primary, #2e5e3e);
-  text-decoration: underline;
+  text-decoration: none;
   word-break: break-word;
+}
+
+/* Underline the text only, so the icon doesn't get an underline too. */
+.site-link span {
+  text-decoration: underline;
+}
+
+/* In-app links (like the camp layout) are buttons, styled to match the other links. */
+button.site-link {
+  background: none;
+  border: none;
+  margin: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.layout-preview {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: #f7f2e7;
+}
+
+.image-viewer-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --color: #ffffff;
 }
 
 .site-links {
@@ -210,10 +242,55 @@ ion-header.side-menu-header {
   margin: 0;
 }
 
-.site-links a {
-  display: block;
+/* Only the link text is tappable, not the whole row. */
+.site-links .site-link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
   padding: 8px 0;
-  min-height: 36px;
+}
+
+.site-link-icon {
+  flex-shrink: 0;
+  font-size: 18px;
+  /* Lines the icon up with the first line of text when an address wraps. */
+  margin-top: 1px;
+  color: #2f5d3a;
+}
+
+/* Title band at the top of a list card (camp sites, stands). */
+.card-header {
+  border-left: 4px solid #2f5d3a;
+  padding: 2px 0 2px 12px;
+  margin-bottom: 12px;
+}
+
+ion-label .card-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2f5d3a;
+  white-space: normal;
+}
+
+ion-label .card-header p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a6a58;
+}
+
+.card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 8px;
 }
 
 .side-menu-brand h2 {
@@ -313,6 +390,127 @@ ion-item.crew-card {
   overflow: hidden;
 }
 
+.card-image-zoomable {
+  cursor: zoom-in;
+}
+
+/* Full-screen photo viewer */
+ion-modal.image-viewer-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --background: #000000;
+}
+
+.image-viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.image-viewer-viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* We handle pinch and drag ourselves, so the browser must not scroll or zoom the page. */
+  touch-action: none;
+  user-select: none;
+}
+
+.image-viewer-viewport img {
+  max-width: 100%;
+  max-height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+  -webkit-user-drag: none;
+}
+
+.image-viewer-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px 20px;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.image-viewer-bar button,
+.image-viewer-nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.image-viewer-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.image-viewer-prev {
+  left: 12px;
+}
+
+.image-viewer-next {
+  right: 12px;
+}
+
+.star-rating {
+  display: inline-flex;
+  gap: 2px;
+  color: #e0a526;
+  font-size: 18px;
+  vertical-align: middle;
+}
+
+.card-header-rating {
+  margin-top: 4px;
+  line-height: 0;
+}
+
+.star-rating-field {
+  padding: 10px 0 6px;
+}
+
+.star-rating-label {
+  font-size: 0.8rem;
+  color: #7a6a58;
+  margin-bottom: 4px;
+}
+
+.star-rating-input {
+  gap: 4px;
+}
+
+.star-rating-input button {
+  background: none;
+  border: none;
+  padding: 4px;
+  color: inherit;
+  font-size: 32px;
+  line-height: 0;
+  cursor: pointer;
+}
+
 ion-searchbar {
   --background: #f7f2e7;
   --color: #3b2f25;
@@ -320,4 +518,11 @@ ion-searchbar {
   --placeholder-opacity: 1;
   --icon-color: #7a6a58;
   --clear-button-color: #7a6a58;
+}
+
+.save-spinner {
+  width: 20px;
+  height: 20px;
+  margin-inline-end: 8px;
+  color: currentColor;
 }

@@ -24,7 +24,9 @@ import { useParams } from 'react-router-dom';
 
 import { useAuth } from '../auth/useAuth';
 import { useCampSites } from '../campsites/useCampSites';
+import ImageViewer from '../components/ImageViewer';
 import StandForm from '../components/StandForm';
+import StarRating from '../components/StarRating';
 import { addStand, deleteStand, type Stand, type StandInput, updateStand } from '../stands/standService';
 import { useStands } from '../stands/useStands';
 
@@ -46,6 +48,7 @@ const Stands: React.FC = () => {
   const [formStand, setFormStand] = useState<Stand | undefined>(undefined);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [viewer, setViewer] = useState<{ stand: Stand; index: number } | null>(null);
 
   const openAdd = () => {
     setFormStand(undefined);
@@ -111,24 +114,25 @@ const Stands: React.FC = () => {
               }}
             >
               <IonLabel>
+                <div className="card-header">
+                  <h2>Stand {stand.standNumber}</h2>
+                  <div className="card-header-rating">
+                    <StarRating value={stand.rating} />
+                  </div>
+                </div>
                 {stand.images.map((src, index) => (
                   <img
                     key={index}
+                    className="card-image card-image-zoomable"
                     src={src}
                     alt={`Stand ${stand.standNumber} photo ${index + 1}`}
-                    style={{
-                      display: 'block',
-                      width: '100%',
-                      height: 'auto',
-                      maxHeight: 150,
-                      objectFit: 'contain',
-                      borderRadius: 12,
-                      marginBottom: 8,
+                    onClick={(event) => {
+                      // Open the photo, not the Edit/Delete action sheet.
+                      event.stopPropagation();
+                      setViewer({ stand, index });
                     }}
                   />
                 ))}
-                <h2>Stand {stand.standNumber}</h2>
-                <p>My rating: {stand.rating}/10</p>
                 {stand.shadePercent !== undefined && <p>Shade: {stand.shadePercent}%</p>}
                 {stand.costPerNight !== undefined && <p>Cost per night: R {stand.costPerNight}</p>}
                 {formatSize(stand.width, stand.length) && <p>Size: {formatSize(stand.width, stand.length)}</p>}
@@ -177,6 +181,17 @@ const Stands: React.FC = () => {
 
         <IonModal isOpen={formOpen} onDidDismiss={() => setFormOpen(false)}>
           <StandForm key={formStand?.id ?? 'new'} stand={formStand} onSave={save} onCancel={() => setFormOpen(false)} />
+        </IonModal>
+
+        <IonModal className="image-viewer-modal" isOpen={viewer !== null} onDidDismiss={() => setViewer(null)}>
+          {viewer && (
+            <ImageViewer
+              images={viewer.stand.images}
+              startIndex={viewer.index}
+              describe={(position) => `Stand ${viewer.stand.standNumber} photo ${position}`}
+              onClose={() => setViewer(null)}
+            />
+          )}
         </IonModal>
 
         <IonToast isOpen={toast !== null} message={toast ?? ''} duration={3000} onDidDismiss={() => setToast(null)} />

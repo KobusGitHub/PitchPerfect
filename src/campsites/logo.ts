@@ -105,3 +105,6 @@ export const pickImage = async (maxSidePx: number, quality: number): Promise<str
 };
 
 export const pickCampSiteLogo = (): Promise<string | null> => pickImage(256, 0.8);
+
+// Layouts are zoomed into to read stand numbers, so they keep far more detail than a logo.
+export const pickCampSiteLayout = (): Promise<string | null> => pickImage(2000, 0.8);
