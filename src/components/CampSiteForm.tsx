@@ -45,6 +45,7 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
   const [province, setProvince] = useState(site?.province ?? '');
   const [phone, setPhone] = useState(site?.phone ?? '');
   const [email, setEmail] = useState(site?.email ?? '');
+  const [bookingEmail, setBookingEmail] = useState(site?.bookingEmail ?? '');
   const [website, setWebsite] = useState(site?.website ?? '');
   const [address, setAddress] = useState(site?.address ?? '');
   const [latitude, setLatitude] = useState(site?.latitude === undefined ? '' : String(site.latitude));
@@ -78,7 +79,7 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
     };
   }, [siteId, hasLayout]);
 
-  const values = { name, province, phone, email, website, latitude, longitude };
+  const values = { name, province, phone, email, bookingEmail, website, latitude, longitude };
   const valid = canSaveCampSite(values);
 
   const chooseLogo = async () => {
@@ -129,6 +130,7 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
         province,
         phone: phone.trim(),
         email: email.trim(),
+        bookingEmail: bookingEmail.trim(),
         website: website.trim(),
         address: address.trim(),
         latitude: optionalNumber(latitude),
@@ -220,6 +222,16 @@ const CampSiteForm: React.FC<CampSiteFormProps> = ({ site, onSave, onCancel }) =
                 type="email"
                 value={email}
                 onIonInput={(e) => setEmail(e.detail.value ?? '')}
+              />
+            </IonItem>
+            <IonItem>
+              <IonInput
+                label="Booking email"
+                labelPlacement="stacked"
+                type="email"
+                placeholder="If bookings go to a different address"
+                value={bookingEmail}
+                onIonInput={(e) => setBookingEmail(e.detail.value ?? '')}
               />
             </IonItem>
             <IonItem>

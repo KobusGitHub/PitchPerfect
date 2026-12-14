@@ -22,6 +22,7 @@ import {
 } from '@ionic/react';
 import {
   add,
+  calendarOutline,
   callOutline,
   checkmarkCircle,
   closeCircle,
@@ -221,6 +222,13 @@ const Home: React.FC = () => {
                 <div className="site-links">
                   {site.phone && <SiteLink icon={callOutline} href={telHref(site.phone)} text={site.phone} />}
                   {site.email && <SiteLink icon={mailOutline} href={mailHref(site.email)} text={site.email} />}
+                  {site.bookingEmail && (
+                    <SiteLink
+                      icon={calendarOutline}
+                      href={mailHref(site.bookingEmail)}
+                      text={`Bookings: ${site.bookingEmail}`}
+                    />
+                  )}
                   {site.website && (
                     <SiteLink icon={globeOutline} href={websiteHref(site.website)} text={site.website} external />
                   )}

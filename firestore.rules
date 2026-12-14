@@ -14,12 +14,13 @@ service cloud.firestore {
         return request.auth != null && resource.data.ownerUid == request.auth.uid;
       }
       function isValidSite() {
-        return request.resource.data.keys().hasOnly(['name', 'province', 'phone', 'email', 'website', 'address', 'latitude', 'longitude', 'logo', 'hasLayout', 'ownerUid'])
+        return request.resource.data.keys().hasOnly(['name', 'province', 'phone', 'email', 'bookingEmail', 'website', 'address', 'latitude', 'longitude', 'logo', 'hasLayout', 'ownerUid'])
           && request.resource.data.ownerUid == request.auth.uid
           && request.resource.data.name is string && request.resource.data.name.size() > 0
           && request.resource.data.province is string && request.resource.data.province.size() > 0
           && request.resource.data.phone is string
           && request.resource.data.email is string
+          && (!('bookingEmail' in request.resource.data) || (request.resource.data.bookingEmail is string && request.resource.data.bookingEmail.size() <= 254))
           && (!('website' in request.resource.data) || (request.resource.data.website is string && request.resource.data.website.size() <= 300))
           && (!('address' in request.resource.data) || (request.resource.data.address is string && request.resource.data.address.size() <= 300))
           && (!('latitude' in request.resource.data) || (request.resource.data.latitude is number && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90))

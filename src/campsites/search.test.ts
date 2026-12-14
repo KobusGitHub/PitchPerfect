@@ -10,6 +10,7 @@ const site = (id: string, name: string, province: string): CampSite =>
     province,
     phone: '',
     email: '',
+    bookingEmail: '',
     website: '',
     address: '',
     hasLayout: false,

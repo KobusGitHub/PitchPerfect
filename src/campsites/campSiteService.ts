@@ -18,6 +18,8 @@ export interface CampSite {
   province: string;
   phone: string;
   email: string;
+  /** Where booking requests go, when it differs from the general email. */
+  bookingEmail: string;
   website: string;
   address: string;
   latitude?: number;
@@ -32,6 +34,8 @@ export interface CampSiteInput {
   province: string;
   phone: string;
   email: string;
+  /** Where booking requests go, when it differs from the general email. */
+  bookingEmail: string;
   website: string;
   address: string;
   latitude?: number;
@@ -65,6 +69,7 @@ export const subscribeToCampSites = (
               province: String(data.province ?? ''),
               phone: String(data.phone ?? ''),
               email: String(data.email ?? ''),
+              bookingEmail: String(data.bookingEmail ?? ''),
               website: String(data.website ?? ''),
               address: String(data.address ?? ''),
               latitude: typeof data.latitude === 'number' ? data.latitude : undefined,

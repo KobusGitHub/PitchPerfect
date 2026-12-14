@@ -15,6 +15,7 @@ interface CampSiteValues {
   province: string;
   phone: string;
   email: string;
+  bookingEmail: string;
   website: string;
   latitude: string;
   longitude: string;
@@ -46,6 +47,7 @@ export const canSaveCampSite = (values: CampSiteValues): boolean =>
   SOUTH_AFRICAN_PROVINCES.includes(values.province) &&
   (values.phone.trim() === '' || isValidPhone(values.phone.trim())) &&
   (values.email.trim() === '' || isValidEmail(values.email)) &&
+  (values.bookingEmail.trim() === '' || isValidEmail(values.bookingEmail)) &&
   (values.website.trim() === '' || isValidWebsite(values.website)) &&
   (values.latitude.trim() === '' || isValidLatitude(values.latitude)) &&
   (values.longitude.trim() === '' || isValidLongitude(values.longitude));

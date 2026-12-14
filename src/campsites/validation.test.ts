@@ -7,6 +7,7 @@ const valid = {
   province: 'Western Cape',
   phone: '+27 21 555 0100',
   email: 'site@example.com',
+  bookingEmail: 'bookings@example.com',
   website: 'www.riverside.co.za',
   latitude: '',
   longitude: '',
@@ -18,7 +19,7 @@ describe('camp site validation', () => {
   });
 
   it('accepts a camp site with only a name and province', () => {
-    expect(canSaveCampSite({ ...valid, phone: '', email: '', website: '' })).toBe(true);
+    expect(canSaveCampSite({ ...valid, phone: '', email: '', bookingEmail: '', website: '' })).toBe(true);
   });
 
   it('rejects a province outside the list', () => {
@@ -33,6 +34,7 @@ describe('camp site validation', () => {
   it('rejects an email without a domain', () => {
     expect(isValidEmail('site@example')).toBe(false);
     expect(canSaveCampSite({ ...valid, email: 'site@example' })).toBe(false);
+    expect(canSaveCampSite({ ...valid, bookingEmail: 'bookings@example' })).toBe(false);
   });
 
   it('accepts optional coordinates within range and rejects out-of-range values', () => {

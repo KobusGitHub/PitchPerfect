@@ -26,6 +26,7 @@ interface SiteDoc {
   province: string;
   phone: string;
   email: string;
+  bookingEmail: string;
   website: string;
   address: string;
   latitude?: number;
@@ -56,6 +57,7 @@ const toSite = (id: string, d: FirebaseFirestore.DocumentData): SiteDoc => ({
   province: text(d.province),
   phone: text(d.phone),
   email: text(d.email),
+  bookingEmail: text(d.bookingEmail),
   website: text(d.website),
   address: text(d.address),
   latitude: optionalNumber(d.latitude),
