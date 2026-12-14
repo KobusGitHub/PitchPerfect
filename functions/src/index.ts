@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase-admin/app';
+import { getApps, initializeApp } from 'firebase-admin/app';
 import { FirebaseAuthError, getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
@@ -6,7 +6,8 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 // Cost guardrail: never run more than 2 instances of any function at once.
 setGlobalOptions({ region: 'us-central1', maxInstances: 2 });
-initializeApp();
+// The MCP server (exported at the bottom) may already have initialised the app.
+if (getApps().length === 0) initializeApp();
 
 const USERS_COLLECTION = 'users';
 const MIN_PASSWORD_LENGTH = 6;
@@ -158,3 +159,6 @@ export const deleteUser = onCall(async (request) => {
   await getFirestore().collection(USERS_COLLECTION).doc(uid).delete();
   return {};
 });
+
+// Remote MCP server that lets Claude read the signed-in user's camp sites and stands.
+export { budgetGuard, mcp } from './mcp/function.js';
